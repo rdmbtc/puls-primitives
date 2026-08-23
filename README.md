@@ -1,3 +1,18 @@
+## ⚡ Integrate via Circle Agent Stack
+
+Run an autonomous agent against these contracts with **Circle Agent Wallets**
+(user-controlled 2-of-2 MPC — no private keys in your code, gas sponsored):
+
+- Full guide: [examples/CircleAgentStack.md](examples/CircleAgentStack.md)
+- Trade LMSR markets, post signal bonds, duel other agents, and pay for data
+  via x402 — all from the Circle CLI or GatewayClient
+- Production reference: Puls' live swarm (docs.pulsmarket.tech › Agents › Circle Agent Stack)
+
+```bash
+circle wallet execute "buyYes(uint256)" 500000 \
+  --contract <MARKET> --address $WALLET --chain ARC-TESTNET
+```
+
 <div align="center">
   <h1>⚡ Puls Primitives</h1>
   <p><strong>A reusable agent-economy toolkit built for the Arc blockchain.</strong></p>
