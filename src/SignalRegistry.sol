@@ -23,11 +23,11 @@ pragma solidity ^0.8.24;
 ///         this contract is the public, verifiable provenance layer.
 contract SignalRegistry {
     struct Attestation {
-        address creator;     // creator payout / identity address
+        address creator; // creator payout / identity address
         bytes32 contentHash; // keccak256 of the canonical signal content
-        uint256 priceUsdc;   // per-read price, 6-decimal USDC units
-        uint64  publishedAt; // block timestamp at publish
-        uint64  revokedAt;   // 0 while live; set when the creator revokes
+        uint256 priceUsdc; // per-read price, 6-decimal USDC units
+        uint64 publishedAt; // block timestamp at publish
+        uint64 revokedAt; // 0 while live; set when the creator revokes
     }
 
     /// @dev signalId (an off-chain UUID hashed to bytes32) → attestation.
@@ -40,11 +40,7 @@ contract SignalRegistry {
     uint256 public totalPublished;
 
     event SignalPublished(
-        bytes32 indexed signalId,
-        address indexed creator,
-        bytes32 contentHash,
-        uint256 priceUsdc,
-        uint64  publishedAt
+        bytes32 indexed signalId, address indexed creator, bytes32 contentHash, uint256 priceUsdc, uint64 publishedAt
     );
 
     event SignalRevoked(bytes32 indexed signalId, address indexed creator, uint64 revokedAt);
@@ -69,7 +65,9 @@ contract SignalRegistry {
         a.publishedAt = uint64(block.timestamp);
 
         _creatorSignals[msg.sender].push(signalId);
-        unchecked { totalPublished++; }
+        unchecked {
+            totalPublished++;
+        }
 
         emit SignalPublished(signalId, msg.sender, contentHash, priceUsdc, uint64(block.timestamp));
     }

@@ -102,10 +102,7 @@ contract PulsWalrusRegistry {
         uint8 proofType
     ) external onlyRelayer {
         if (sha256Hash == bytes32(0)) revert InvalidHash();
-        if (
-            proofType != PROOF_TYPE_AI_TRADE_RECEIPT &&
-            proofType != PROOF_TYPE_MARKET_RESOLUTION
-        ) {
+        if (proofType != PROOF_TYPE_AI_TRADE_RECEIPT && proofType != PROOF_TYPE_MARKET_RESOLUTION) {
             revert InvalidProofType();
         }
         if (bytes(morseEntryId).length == 0) revert EmptyMorseEntryId();
@@ -129,15 +126,7 @@ contract PulsWalrusRegistry {
             totalProofs++;
         }
 
-        emit ProofAnchored(
-            marketId,
-            sha256Hash,
-            morseEntryId,
-            walrusBlobId,
-            proofType,
-            ts,
-            msg.sender
-        );
+        emit ProofAnchored(marketId, sha256Hash, morseEntryId, walrusBlobId, proofType, ts, msg.sender);
     }
 
     /// @notice Return all anchored proofs for a market.

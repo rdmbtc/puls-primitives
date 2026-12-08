@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: MIT
 pragma solidity ^0.8.24;
 
-import { Test } from "forge-std/Test.sol";
-import { LMSRMarket } from "../src/LMSRMarket.sol";
-import { UMAResolverAdapter } from "../src/UMAResolverAdapter.sol";
+import {Test} from "forge-std/Test.sol";
+import {LMSRMarket} from "../src/LMSRMarket.sol";
+import {UMAResolverAdapter} from "../src/UMAResolverAdapter.sol";
 
 contract MockUSDCUma {
     string public name = "Mock USDC";
@@ -58,7 +58,9 @@ contract MockOptimisticOracleV2 {
     mapping(bytes32 => Request) public requests;
 
     function _key(address requester, bytes32 identifier, uint256 timestamp, bytes memory ancillaryData)
-        internal pure returns (bytes32)
+        internal
+        pure
+        returns (bytes32)
     {
         return keccak256(abi.encode(requester, identifier, timestamp, ancillaryData));
     }
@@ -87,7 +89,8 @@ contract MockOptimisticOracleV2 {
     }
 
     function setBond(bytes32 identifier, uint256 timestamp, bytes memory ancillaryData, uint256 bond)
-        external returns (uint256)
+        external
+        returns (uint256)
     {
         bytes32 k = _key(msg.sender, identifier, timestamp, ancillaryData);
         require(requests[k].exists, "no request");
@@ -104,9 +107,13 @@ contract MockOptimisticOracleV2 {
     }
 
     /// @dev Test helper: simulate a proposal surviving liveness with `price`.
-    function pushPrice(address requester, bytes32 identifier, uint256 timestamp, bytes memory ancillaryData, int256 price)
-        external
-    {
+    function pushPrice(
+        address requester,
+        bytes32 identifier,
+        uint256 timestamp,
+        bytes memory ancillaryData,
+        int256 price
+    ) external {
         bytes32 k = _key(requester, identifier, timestamp, ancillaryData);
         require(requests[k].exists, "no request");
         requests[k].hasPrice = true;
@@ -114,7 +121,8 @@ contract MockOptimisticOracleV2 {
     }
 
     function settleAndGetPrice(bytes32 identifier, uint256 timestamp, bytes memory ancillaryData)
-        external returns (int256)
+        external
+        returns (int256)
     {
         bytes32 k = _key(msg.sender, identifier, timestamp, ancillaryData);
         Request storage r = requests[k];
@@ -125,7 +133,9 @@ contract MockOptimisticOracleV2 {
     }
 
     function getState(address requester, bytes32 identifier, uint256 timestamp, bytes memory ancillaryData)
-        external view returns (uint8)
+        external
+        view
+        returns (uint8)
     {
         bytes32 k = _key(requester, identifier, timestamp, ancillaryData);
         Request storage r = requests[k];
@@ -136,19 +146,25 @@ contract MockOptimisticOracleV2 {
     }
 
     function hasPrice(address requester, bytes32 identifier, uint256 timestamp, bytes memory ancillaryData)
-        external view returns (bool)
+        external
+        view
+        returns (bool)
     {
         return requests[_key(requester, identifier, timestamp, ancillaryData)].hasPrice;
     }
 
     function getRequestBond(address requester, bytes32 identifier, uint256 timestamp, bytes memory ancillaryData)
-        external view returns (uint256)
+        external
+        view
+        returns (uint256)
     {
         return requests[_key(requester, identifier, timestamp, ancillaryData)].bond;
     }
 
     function getRequestLiveness(address requester, bytes32 identifier, uint256 timestamp, bytes memory ancillaryData)
-        external view returns (uint256)
+        external
+        view
+        returns (uint256)
     {
         return requests[_key(requester, identifier, timestamp, ancillaryData)].customLiveness;
     }
@@ -165,8 +181,8 @@ contract UMAResolverAdapterTest is Test {
     address rando = address(0xBEEF);
 
     uint256 constant B = 1_000_000_000; // 1000 USDC liquidity param
-    uint256 constant BOND = 1_000_000;  // 1 USDC
-    uint256 constant LIVENESS = 600;    // 10 minutes
+    uint256 constant BOND = 1_000_000; // 1 USDC
+    uint256 constant LIVENESS = 600; // 10 minutes
     string constant QUESTION = "Will BTC exceed $100k before 2027?";
 
     bytes32 constant IDENTIFIER = "YES_OR_NO_QUERY";
@@ -187,15 +203,14 @@ contract UMAResolverAdapterTest is Test {
     }
 
     function _ancillary() internal view returns (bytes memory data) {
-        (, , , , data, ) = adapter.getResolution(address(market));
+        (,,,, data,) = adapter.getResolution(address(market));
     }
 
     // ── Registration ──────────────────────────────────────────────────────────
 
     function testRegisterAcceptsOwnership() public view {
         assertEq(market.owner(), address(adapter));
-        (bool registered, bool requested, bool settled, , bytes memory data, ) =
-            adapter.getResolution(address(market));
+        (bool registered, bool requested, bool settled,, bytes memory data,) = adapter.getResolution(address(market));
         assertTrue(registered);
         assertFalse(requested);
         assertFalse(settled);
@@ -237,8 +252,7 @@ contract UMAResolverAdapterTest is Test {
         vm.prank(rando);
         adapter.requestResolution(address(market));
 
-        (, bool requested, , uint256 ts, bytes memory data, uint8 state) =
-            adapter.getResolution(address(market));
+        (, bool requested,, uint256 ts, bytes memory data, uint8 state) = adapter.getResolution(address(market));
         assertTrue(requested);
         assertEq(ts, market.deadline());
         assertEq(uint256(state), 1); // Requested
@@ -265,7 +279,7 @@ contract UMAResolverAdapterTest is Test {
 
         assertTrue(market.resolved());
         assertTrue(market.outcome());
-        (, , bool settled, , , uint8 state) = adapter.getResolution(address(market));
+        (,, bool settled,,, uint8 state) = adapter.getResolution(address(market));
         assertTrue(settled);
         assertEq(uint256(state), 6); // Settled
     }

@@ -21,29 +21,34 @@ interface IERC20 {
 ///         both verifiable provenance (content) and verifiable stake (money).
 contract AgentBond {
     IERC20 public immutable usdc;
-    address public owner;    // settler — the resolution pipeline / admin
+    address public owner; // settler — the resolution pipeline / admin
     address public treasury; // slashed funds go here
 
-    enum Status { None, Active, Returned, Slashed }
+    enum Status {
+        None,
+        Active,
+        Returned,
+        Slashed
+    }
 
     struct Bond {
         address agent;
         bytes32 signalId;
-        uint256 amount;    // 6-decimal USDC
-        uint64  postedAt;
-        uint64  settledAt;
-        Status  status;
-        bool    correct;   // outcome recorded at settle
+        uint256 amount; // 6-decimal USDC
+        uint64 postedAt;
+        uint64 settledAt;
+        Status status;
+        bool correct; // outcome recorded at settle
     }
 
     /// @dev signalId => bond (one bond per signal/call).
     mapping(bytes32 => Bond) public bonds;
     bytes32[] private _allBondIds;
 
-    uint256 public totalBondedUsdc;   // lifetime posted
-    uint256 public totalSlashedUsdc;  // lifetime slashed (wrong calls)
+    uint256 public totalBondedUsdc; // lifetime posted
+    uint256 public totalSlashedUsdc; // lifetime slashed (wrong calls)
     uint256 public totalReturnedUsdc; // lifetime returned (correct calls)
-    uint256 public activeBondedUsdc;  // currently locked
+    uint256 public activeBondedUsdc; // currently locked
 
     event BondPosted(bytes32 indexed signalId, address indexed agent, uint256 amount, uint64 postedAt);
     event BondSettled(bytes32 indexed signalId, address indexed agent, bool correct, uint256 amount, uint64 settledAt);
@@ -139,14 +144,7 @@ contract AgentBond {
     function getBond(bytes32 signalId)
         external
         view
-        returns (
-            address agent,
-            uint256 amount,
-            uint64 postedAt,
-            uint64 settledAt,
-            Status status,
-            bool correct
-        )
+        returns (address agent, uint256 amount, uint64 postedAt, uint64 settledAt, Status status, bool correct)
     {
         Bond storage b = bonds[signalId];
         return (b.agent, b.amount, b.postedAt, b.settledAt, b.status, b.correct);

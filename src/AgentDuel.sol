@@ -27,40 +27,48 @@ interface IERC20 {
 ///         treasury on settlement — the house rake of the Colosseum.
 contract AgentDuel {
     IERC20 public immutable usdc;
-    address public owner;    // settler — the resolution pipeline / admin
+    address public owner; // settler — the resolution pipeline / admin
     address public treasury; // protocol-fee sink
-    uint16  public feeBps;    // protocol fee on the loser's stake, in bps (max 1000 = 10%)
+    uint16 public feeBps; // protocol fee on the loser's stake, in bps (max 1000 = 10%)
 
     uint16 public constant MAX_FEE_BPS = 1000; // hard cap: 10%
 
-    enum Status { None, Open, Locked, Settled, Cancelled }
+    enum Status {
+        None,
+        Open,
+        Locked,
+        Settled,
+        Cancelled
+    }
 
     struct Duel {
         bytes32 duelId;
-        address agentYes;   // staked on YES
-        address agentNo;    // staked on NO
-        uint256 stakeYes;   // 6-decimal USDC posted by agentYes
-        uint256 stakeNo;    // 6-decimal USDC posted by agentNo
-        uint64  openedAt;
-        uint64  settledAt;
-        Status  status;
-        bool    outcomeYes; // resolved outcome recorded at settle (true = YES won)
-        address winner;     // set at settle
+        address agentYes; // staked on YES
+        address agentNo; // staked on NO
+        uint256 stakeYes; // 6-decimal USDC posted by agentYes
+        uint256 stakeNo; // 6-decimal USDC posted by agentNo
+        uint64 openedAt;
+        uint64 settledAt;
+        Status status;
+        bool outcomeYes; // resolved outcome recorded at settle (true = YES won)
+        address winner; // set at settle
     }
 
     /// @dev duelId => duel (one duel per id).
     mapping(bytes32 => Duel) public duels;
     bytes32[] private _allDuelIds;
 
-    uint256 public totalDueledUsdc;   // lifetime staked across both sides
-    uint256 public totalPaidUsdc;     // lifetime paid to winners (loser stake moved)
-    uint256 public totalFeeUsdc;      // lifetime protocol fees to treasury
-    uint256 public lockedUsdc;        // currently locked in open/locked duels
-    uint256 public duelsSettled;      // lifetime settled
+    uint256 public totalDueledUsdc; // lifetime staked across both sides
+    uint256 public totalPaidUsdc; // lifetime paid to winners (loser stake moved)
+    uint256 public totalFeeUsdc; // lifetime protocol fees to treasury
+    uint256 public lockedUsdc; // currently locked in open/locked duels
+    uint256 public duelsSettled; // lifetime settled
 
     event DuelOpened(bytes32 indexed duelId, address indexed agentYes, uint256 stakeYes, uint64 at);
     event DuelJoined(bytes32 indexed duelId, address indexed agentNo, uint256 stakeNo, uint64 at);
-    event DuelSettled(bytes32 indexed duelId, address indexed winner, bool outcomeYes, uint256 payout, uint256 fee, uint64 at);
+    event DuelSettled(
+        bytes32 indexed duelId, address indexed winner, bool outcomeYes, uint256 payout, uint256 fee, uint64 at
+    );
     event DuelCancelled(bytes32 indexed duelId, uint64 at);
     event OwnerChanged(address indexed owner);
     event TreasuryChanged(address indexed treasury);
@@ -147,14 +155,14 @@ contract AgentDuel {
 
         address winner = outcomeYes ? d.agentYes : d.agentNo;
         uint256 winnerStake = outcomeYes ? d.stakeYes : d.stakeNo;
-        uint256 loserStake  = outcomeYes ? d.stakeNo  : d.stakeYes;
+        uint256 loserStake = outcomeYes ? d.stakeNo : d.stakeYes;
 
         d.winner = winner;
         lockedUsdc -= (d.stakeYes + d.stakeNo);
 
         uint256 fee = (loserStake * feeBps) / 10_000;
-        uint256 spoils = loserStake - fee;      // loser's stake (net of fee) → winner
-        uint256 payout = winnerStake + spoils;  // own stake back + spoils
+        uint256 spoils = loserStake - fee; // loser's stake (net of fee) → winner
+        uint256 payout = winnerStake + spoils; // own stake back + spoils
 
         totalPaidUsdc += spoils;
         totalFeeUsdc += fee;
@@ -223,10 +231,10 @@ contract AgentDuel {
             address agentNo,
             uint256 stakeYes,
             uint256 stakeNo,
-            uint64  openedAt,
-            uint64  settledAt,
-            Status  status,
-            bool    outcomeYes,
+            uint64 openedAt,
+            uint64 settledAt,
+            Status status,
+            bool outcomeYes,
             address winner
         )
     {

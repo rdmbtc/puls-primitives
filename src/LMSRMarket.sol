@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 pragma solidity ^0.8.24;
 
-import { SD59x18, sd, unwrap, exp, ln } from "prb-math/SD59x18.sol";
+import {SD59x18, sd, unwrap, exp, ln} from "prb-math/SD59x18.sol";
 
 /**
  * @title LMSRMarket
@@ -34,10 +34,10 @@ contract LMSRMarket {
     address public owner;
     uint256 public totalClaimed;
 
-    string  public slug;
+    string public slug;
     uint256 public deadline;
-    bool    public resolved;
-    bool    public outcome; // true = YES wins, false = NO wins
+    bool public resolved;
+    bool public outcome; // true = YES wins, false = NO wins
 
     // Liquid parameter `b` (USDC scaled to 6 decimals)
     uint256 public b;
@@ -48,14 +48,14 @@ contract LMSRMarket {
 
     mapping(address => uint256) public yesShares;
     mapping(address => uint256) public noShares;
-    mapping(address => bool)    public claimed;
+    mapping(address => bool) public claimed;
 
     // ── Emergency exit (unresolved markets) ───────────────────────────────────
 
     /// @notice If the owner never resolves, traders can exit pro-rata after this delay.
     uint256 public constant EMERGENCY_DELAY = 30 days;
 
-    uint256 public emergencyPool;        // USDC balance snapshot at first emergency redemption
+    uint256 public emergencyPool; // USDC balance snapshot at first emergency redemption
     uint256 public emergencyTotalShares; // yes+no outstanding snapshot at first emergency redemption
     mapping(address => bool) public emergencyClaimed;
 
@@ -82,12 +82,12 @@ contract LMSRMarket {
     ) {
         require(_b > 0, "b required");
         require(_deadline > block.timestamp, "Deadline in past");
-        usdc     = IERC20(_usdc);
-        owner    = _owner;
-        factory  = msg.sender;
-        slug     = _slug;
+        usdc = IERC20(_usdc);
+        owner = _owner;
+        factory = msg.sender;
+        slug = _slug;
         deadline = _deadline;
-        b        = _b;
+        b = _b;
     }
 
     // ── Safe ERC20 helpers ────────────────────────────────────────────────────
@@ -344,7 +344,7 @@ contract LMSRMarket {
         require(block.timestamp >= deadline, "Not yet");
 
         resolved = true;
-        outcome  = _outcome;
+        outcome = _outcome;
 
         emit Resolved(_outcome);
     }
@@ -429,22 +429,26 @@ contract LMSRMarket {
 
     // ── View ──────────────────────────────────────────────────────────────────
 
-    function getMarketInfo() external view returns (
-        string memory _slug,
-        uint256 _deadline,
-        bool _resolved,
-        bool _outcome,
-        uint256 _yesOutstanding,
-        uint256 _noOutstanding
-    ) {
+    function getMarketInfo()
+        external
+        view
+        returns (
+            string memory _slug,
+            uint256 _deadline,
+            bool _resolved,
+            bool _outcome,
+            uint256 _yesOutstanding,
+            uint256 _noOutstanding
+        )
+    {
         return (slug, deadline, resolved, outcome, yesOutstanding, noOutstanding);
     }
 
-    function getUserPosition(address user) external view returns (
-        uint256 _yesShares,
-        uint256 _noShares,
-        bool _claimed
-    ) {
+    function getUserPosition(address user)
+        external
+        view
+        returns (uint256 _yesShares, uint256 _noShares, bool _claimed)
+    {
         return (yesShares[user], noShares[user], claimed[user]);
     }
 }

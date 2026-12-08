@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: MIT
 pragma solidity ^0.8.24;
 
-import { Test } from "forge-std/Test.sol";
-import { LMSRMarketFactory } from "../src/LMSRMarketFactory.sol";
-import { LMSRMarket } from "../src/LMSRMarket.sol";
+import {Test} from "forge-std/Test.sol";
+import {LMSRMarketFactory} from "../src/LMSRMarketFactory.sol";
+import {LMSRMarket} from "../src/LMSRMarket.sol";
 
 contract MockUSDC {
     string public name = "Mock USDC";
@@ -18,8 +18,8 @@ contract MockUSDC {
     event Approval(address indexed owner, address indexed spender, uint256 value);
 
     constructor() {
-        balanceOf[msg.sender] = 1_000_000 * 10**6; // 1 million USDC
-        totalSupply = 1_000_000 * 10**6;
+        balanceOf[msg.sender] = 1_000_000 * 10 ** 6; // 1 million USDC
+        totalSupply = 1_000_000 * 10 ** 6;
     }
 
     function transfer(address to, uint256 amount) public returns (bool) {
@@ -62,7 +62,7 @@ contract LMSRMarketFactoryTest is Test {
 
     function test_CreateMarket() public {
         uint256 deadline = block.timestamp + 3600;
-        uint256 b = 10 * 10**6; // 10 USDC
+        uint256 b = 10 * 10 ** 6; // 10 USDC
         string memory slug = "btc-100k";
 
         // Calculate initial cost
@@ -98,7 +98,7 @@ contract LMSRMarketFactoryTest is Test {
 
     function test_CreateMarket_OnlyOwner() public {
         uint256 deadline = block.timestamp + 3600;
-        uint256 b = 10 * 10**6;
+        uint256 b = 10 * 10 ** 6;
         string memory slug = "btc-100k";
 
         vm.startPrank(nonOwner);
@@ -108,10 +108,10 @@ contract LMSRMarketFactoryTest is Test {
     }
 
     function test_MultipleMarkets() public {
-        usdc.approve(address(factory), 100 * 10**6);
+        usdc.approve(address(factory), 100 * 10 ** 6);
 
-        address m1 = factory.createMarket("q1", block.timestamp + 1000, 10 * 10**6);
-        address m2 = factory.createMarket("q2", block.timestamp + 2000, 20 * 10**6);
+        address m1 = factory.createMarket("q1", block.timestamp + 1000, 10 * 10 ** 6);
+        address m2 = factory.createMarket("q2", block.timestamp + 2000, 20 * 10 ** 6);
 
         assertEq(factory.marketCount(), 2);
         assertTrue(m1 != m2);

@@ -27,10 +27,10 @@ contract PulsMarket {
     uint256 public noOutstanding;
     uint256 public totalClaimed;
 
-    string  public question;
+    string public question;
     uint256 public deadline;
-    bool    public resolved;
-    bool    public outcome; // true = YES wins, false = NO wins
+    bool public resolved;
+    bool public outcome; // true = YES wins, false = NO wins
 
     // AMM pool reserves (6 decimals)
     uint256 public poolYes;
@@ -39,7 +39,7 @@ contract PulsMarket {
 
     mapping(address => uint256) public yesShares;
     mapping(address => uint256) public noShares;
-    mapping(address => bool)    public claimed;
+    mapping(address => bool) public claimed;
 
     // ── Events ────────────────────────────────────────────────────────────────
 
@@ -57,8 +57,8 @@ contract PulsMarket {
         uint256 _initialLiquidity // USDC amount (e.g. 10_000_000 = 10 USDC)
     ) {
         require(_initialLiquidity >= 1_000_000, "Initial liquidity must be >= 1 USDC");
-        usdc     = IERC20(_usdc);
-        owner    = msg.sender;
+        usdc = IERC20(_usdc);
+        owner = msg.sender;
         question = _question;
         deadline = _deadline;
 
@@ -67,8 +67,8 @@ contract PulsMarket {
 
         // Initialize pool reserves equally to set 50/50 odds ($0.50 each)
         poolYes = _initialLiquidity;
-        poolNo  = _initialLiquidity;
-        k       = _initialLiquidity * _initialLiquidity;
+        poolNo = _initialLiquidity;
+        k = _initialLiquidity * _initialLiquidity;
     }
 
     // ── Trading ───────────────────────────────────────────────────────────────
@@ -89,7 +89,7 @@ contract PulsMarket {
         require(boughtYes > 0, "Slippage too high");
 
         poolYes = newPoolYes;
-        poolNo  = newPoolNo;
+        poolNo = newPoolNo;
 
         yesOutstanding += boughtYes;
         yesShares[msg.sender] += boughtYes;
@@ -112,7 +112,7 @@ contract PulsMarket {
         require(boughtNo > 0, "Slippage too high");
 
         poolYes = newPoolYes;
-        poolNo  = newPoolNo;
+        poolNo = newPoolNo;
 
         noOutstanding += boughtNo;
         noShares[msg.sender] += boughtNo;
@@ -138,7 +138,7 @@ contract PulsMarket {
         require(usdcOut > 0, "Payout too small");
 
         poolYes = newPoolYes;
-        poolNo  = newPoolNo;
+        poolNo = newPoolNo;
 
         usdc.transfer(msg.sender, usdcOut);
 
@@ -161,7 +161,7 @@ contract PulsMarket {
         require(usdcOut > 0, "Payout too small");
 
         poolYes = newPoolYes;
-        poolNo  = newPoolNo;
+        poolNo = newPoolNo;
 
         usdc.transfer(msg.sender, usdcOut);
 
@@ -177,7 +177,7 @@ contract PulsMarket {
         require(block.timestamp >= deadline, "Not yet");
 
         resolved = true;
-        outcome  = _outcome;
+        outcome = _outcome;
 
         emit Resolved(_outcome);
     }
@@ -236,22 +236,26 @@ contract PulsMarket {
 
     // ── View ──────────────────────────────────────────────────────────────────
 
-    function getMarketInfo() external view returns (
-        string memory _question,
-        uint256 _deadline,
-        bool _resolved,
-        bool _outcome,
-        uint256 _poolYes,
-        uint256 _poolNo
-    ) {
+    function getMarketInfo()
+        external
+        view
+        returns (
+            string memory _question,
+            uint256 _deadline,
+            bool _resolved,
+            bool _outcome,
+            uint256 _poolYes,
+            uint256 _poolNo
+        )
+    {
         return (question, deadline, resolved, outcome, poolYes, poolNo);
     }
 
-    function getUserPosition(address user) external view returns (
-        uint256 _yesShares,
-        uint256 _noShares,
-        bool _claimed
-    ) {
+    function getUserPosition(address user)
+        external
+        view
+        returns (uint256 _yesShares, uint256 _noShares, bool _claimed)
+    {
         return (yesShares[user], noShares[user], claimed[user]);
     }
 }

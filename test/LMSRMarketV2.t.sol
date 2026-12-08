@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: MIT
 pragma solidity ^0.8.24;
 
-import { Test } from "forge-std/Test.sol";
-import { LMSRMarket } from "../src/LMSRMarket.sol";
+import {Test} from "forge-std/Test.sol";
+import {LMSRMarket} from "../src/LMSRMarket.sol";
 
 contract MockUSDCv2 {
     string public name = "Mock USDC";

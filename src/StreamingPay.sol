@@ -25,18 +25,20 @@ contract StreamingPay {
     struct Stream {
         address payer;
         address recipient;
-        uint256 ratePerSec;   // micro-USDC per second
-        uint256 deposit;      // escrowed cap (micro-USDC)
-        uint256 withdrawn;    // already paid out to the recipient
-        uint256 accruedBase;  // accrual frozen at the last pause/stop
-        uint64  lastResumeAt; // when the meter last (re)started
-        bool    active;       // is the meter running?
-        bool    stopped;      // terminal
+        uint256 ratePerSec; // micro-USDC per second
+        uint256 deposit; // escrowed cap (micro-USDC)
+        uint256 withdrawn; // already paid out to the recipient
+        uint256 accruedBase; // accrual frozen at the last pause/stop
+        uint64 lastResumeAt; // when the meter last (re)started
+        bool active; // is the meter running?
+        bool stopped; // terminal
     }
 
     mapping(uint256 => Stream) public streams;
 
-    event StreamOpened(uint256 indexed id, address indexed payer, address indexed recipient, uint256 ratePerSec, uint256 deposit);
+    event StreamOpened(
+        uint256 indexed id, address indexed payer, address indexed recipient, uint256 ratePerSec, uint256 deposit
+    );
     event Withdrawn(uint256 indexed id, address indexed recipient, uint256 amount);
     event Paused(uint256 indexed id);
     event Resumed(uint256 indexed id);

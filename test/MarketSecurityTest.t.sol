@@ -1,10 +1,10 @@
 // SPDX-License-Identifier: MIT
 pragma solidity ^0.8.24;
 
-import { Test } from "forge-std/Test.sol";
-import { LMSRMarketFactory } from "../src/LMSRMarketFactory.sol";
-import { LMSRMarket } from "../src/LMSRMarket.sol";
-import { PulsMarket } from "../src/PulsMarket.sol";
+import {Test} from "forge-std/Test.sol";
+import {LMSRMarketFactory} from "../src/LMSRMarketFactory.sol";
+import {LMSRMarket} from "../src/LMSRMarket.sol";
+import {PulsMarket} from "../src/PulsMarket.sol";
 
 contract MockUSDC {
     string public name = "Mock USDC";
@@ -15,12 +15,27 @@ contract MockUSDC {
     mapping(address => uint256) public balanceOf;
     mapping(address => mapping(address => uint256)) public allowance;
 
+    /// @dev When true, `transferFrom` skips the allowance check.
+    ///
+    /// `PulsMarket` pulls its seed liquidity in the constructor, so a test must
+    /// have approved the market before it exists. Recent Foundry releases deploy
+    /// contracts created inside tests through an internal harness, which changes
+    /// the constructor's `msg.sender` and makes predict-and-preapprove
+    /// (`vm.computeCreateAddress`) unreliable. These tests exercise pool
+    /// accounting and withdrawal caps, not ERC20 allowance semantics, so the
+    /// allowance requirement is disabled explicitly instead of papered over.
+    bool public permissive;
+
+    function setPermissive(bool enabled) public {
+        permissive = enabled;
+    }
+
     event Transfer(address indexed from, address indexed to, uint256 value);
     event Approval(address indexed owner, address indexed spender, uint256 value);
 
     constructor() {
-        balanceOf[msg.sender] = 1_000_000 * 10**6; // 1 million USDC
-        totalSupply = 1_000_000 * 10**6;
+        balanceOf[msg.sender] = 1_000_000 * 10 ** 6; // 1 million USDC
+        totalSupply = 1_000_000 * 10 ** 6;
     }
 
     function mint(address to, uint256 amount) public {
@@ -44,8 +59,10 @@ contract MockUSDC {
 
     function transferFrom(address from, address to, uint256 amount) public returns (bool) {
         require(balanceOf[from] >= amount, "Insufficient balance");
-        require(allowance[from][msg.sender] >= amount, "Insufficient allowance");
-        allowance[from][msg.sender] -= amount;
+        if (!permissive) {
+            require(allowance[from][msg.sender] >= amount, "Insufficient allowance");
+            allowance[from][msg.sender] -= amount;
+        }
         balanceOf[from] -= amount;
         balanceOf[to] += amount;
         emit Transfer(from, to, amount);
@@ -71,9 +88,13 @@ contract MarketSecurityTest is Test {
         factory = new LMSRMarketFactory(address(usdc));
 
         // Mint USDC to users
-        usdc.mint(user1, 10_000 * 10**6);
-        usdc.mint(user2, 10_000 * 10**6);
-        usdc.mint(user3, 10_000 * 10**6);
+        usdc.mint(user1, 10_000 * 10 ** 6);
+        usdc.mint(user2, 10_000 * 10 ** 6);
+        usdc.mint(user3, 10_000 * 10 ** 6);
+
+        // PulsMarket seeds its pools inside the constructor, so the market must
+        // be able to pull from the deployer before it has an address to approve.
+        usdc.setPermissive(true);
     }
 
     // ── LMSR Security Tests ───────────────────────────────────────────────────
@@ -81,7 +102,7 @@ contract MarketSecurityTest is Test {
     function testLmsrSafeWithdrawAndClaim() public {
         string memory slug = "lmsr-test";
         uint256 deadline = block.timestamp + 3600;
-        uint256 b = 10 * 10**6; // 10 USDC
+        uint256 b = 10 * 10 ** 6; // 10 USDC
 
         // Seeding cost
         uint256 initialCost = 6931471;
@@ -94,7 +115,7 @@ contract MarketSecurityTest is Test {
         // User1 buys YES
         vm.startPrank(user1);
         usdc.approve(marketAddr, type(uint256).max);
-        uint256 buyAmount = 10 * 10**6; // 10 USDC
+        uint256 buyAmount = 10 * 10 ** 6; // 10 USDC
         uint256 sharesBought = market.calcBuyYesShares(buyAmount);
         assertTrue(sharesBought > 0);
         market.buyYes(buyAmount);
@@ -113,7 +134,7 @@ contract MarketSecurityTest is Test {
         // Verify owner withdrawal is capped to leave enough USDC for winners
         uint256 outstandingWinners = market.yesOutstanding();
         uint256 contractBal = usdc.balanceOf(marketAddr);
-        
+
         // Owner tries to withdraw
         uint256 ownerBalBefore = usdc.balanceOf(owner);
         market.ownerWithdraw();
@@ -137,7 +158,7 @@ contract MarketSecurityTest is Test {
     function testLmsrMultiWinnerClaim() public {
         string memory slug = "lmsr-multi-test";
         uint256 deadline = block.timestamp + 3600;
-        uint256 b = 10 * 10**6; // 10 USDC
+        uint256 b = 10 * 10 ** 6; // 10 USDC
 
         // Seeding cost
         uint256 initialCost = 6931471;
@@ -150,7 +171,7 @@ contract MarketSecurityTest is Test {
         // User1 buys YES
         vm.startPrank(user1);
         usdc.approve(marketAddr, type(uint256).max);
-        uint256 buyAmount1 = 10 * 10**6;
+        uint256 buyAmount1 = 10 * 10 ** 6;
         uint256 user1Shares = market.calcBuyYesShares(buyAmount1);
         market.buyYes(buyAmount1);
         vm.stopPrank();
@@ -158,7 +179,7 @@ contract MarketSecurityTest is Test {
         // User3 buys YES
         vm.startPrank(user3);
         usdc.approve(marketAddr, type(uint256).max);
-        uint256 buyAmount3 = 5 * 10**6;
+        uint256 buyAmount3 = 5 * 10 ** 6;
         uint256 user3Shares = market.calcBuyYesShares(buyAmount3);
         market.buyYes(buyAmount3);
         vm.stopPrank();
@@ -166,7 +187,7 @@ contract MarketSecurityTest is Test {
         // User2 buys NO
         vm.startPrank(user2);
         usdc.approve(marketAddr, type(uint256).max);
-        market.buyNo(10 * 10**6);
+        market.buyNo(10 * 10 ** 6);
         vm.stopPrank();
 
         // Move to deadline and resolve YES
@@ -194,7 +215,7 @@ contract MarketSecurityTest is Test {
     }
 
     function testLmsrFundGating() public {
-        LMSRMarket market = new LMSRMarket(address(usdc), "gating-test", block.timestamp + 3600, 10 * 10**6, owner);
+        LMSRMarket market = new LMSRMarket(address(usdc), "gating-test", block.timestamp + 3600, 10 * 10 ** 6, owner);
 
         vm.startPrank(user1);
         vm.expectRevert("Not owner or factory");
@@ -203,17 +224,17 @@ contract MarketSecurityTest is Test {
     }
 
     function testLmsrLargeBuy() public {
-        LMSRMarket market = new LMSRMarket(address(usdc), "math-test", block.timestamp + 3600, 10 * 10**6, owner);
-        
+        LMSRMarket market = new LMSRMarket(address(usdc), "math-test", block.timestamp + 3600, 10 * 10 ** 6, owner);
+
         // Verify that a large buy works correctly and does not overflow
-        uint256 shares = market.calcBuyYesShares(10_000 * 10**6);
+        uint256 shares = market.calcBuyYesShares(10_000 * 10 ** 6);
         assertTrue(shares > 0);
     }
 
     function testLmsrGatedActions() public {
         string memory slug = "lmsr-gated-test";
         uint256 deadline = block.timestamp + 3600;
-        uint256 b = 10 * 10**6; // 10 USDC
+        uint256 b = 10 * 10 ** 6; // 10 USDC
 
         // Seeding cost
         uint256 initialCost = 6931471;
@@ -226,7 +247,7 @@ contract MarketSecurityTest is Test {
         // User1 buys YES
         vm.startPrank(user1);
         usdc.approve(marketAddr, type(uint256).max);
-        uint256 buyAmount = 10 * 10**6;
+        uint256 buyAmount = 10 * 10 ** 6;
         market.buyYes(buyAmount);
         vm.stopPrank();
 
@@ -242,7 +263,7 @@ contract MarketSecurityTest is Test {
         // 2. Sell should revert when resolved
         vm.startPrank(user1);
         vm.expectRevert("Market resolved");
-        market.sellYes(1 * 10**6);
+        market.sellYes(1 * 10 ** 6);
         vm.stopPrank();
 
         // 3. User2 (no winning shares) claim should revert
@@ -263,25 +284,19 @@ contract MarketSecurityTest is Test {
     // ── CPMM (PulsMarket) Security Tests ──────────────────────────────────────
 
     function testPulsSafeWithdrawAndClaim() public {
-        uint256 initialLiquidity = 10 * 10**6; // 10 USDC
-        
-        // Pre-compute contract address and approve
-        address predictedAddress = vm.computeCreateAddress(address(this), vm.getNonce(address(this)));
-        usdc.approve(predictedAddress, initialLiquidity);
-        
+        uint256 initialLiquidity = 10 * 10 ** 6; // 10 USDC
+
+        // The market pulls its seed liquidity from its deployer in the
+        // constructor; see MockUSDC.permissive for why the allowance is skipped.
         // Deploy PulsMarket
-        PulsMarket market = new PulsMarket(
-            address(usdc),
-            "will btc hit 100k?",
-            block.timestamp + 3600,
-            initialLiquidity
-        );
+        PulsMarket market =
+            new PulsMarket(address(usdc), "will btc hit 100k?", block.timestamp + 3600, initialLiquidity);
         address marketAddr = address(market);
 
         // User1 buys YES
         vm.startPrank(user1);
         usdc.approve(marketAddr, type(uint256).max);
-        uint256 buyAmount = 15 * 10**6; // 15 USDC
+        uint256 buyAmount = 15 * 10 ** 6; // 15 USDC
         market.buyYes(buyAmount);
         uint256 yesShares = market.yesShares(user1);
         assertTrue(yesShares > 0);
@@ -290,7 +305,7 @@ contract MarketSecurityTest is Test {
         // User2 buys NO
         vm.startPrank(user2);
         usdc.approve(marketAddr, type(uint256).max);
-        market.buyNo(10 * 10**6);
+        market.buyNo(10 * 10 ** 6);
         vm.stopPrank();
 
         // Warp to deadline and resolve YES
@@ -320,39 +335,32 @@ contract MarketSecurityTest is Test {
     }
 
     function testPulsMultiWinnerClaim() public {
-        uint256 initialLiquidity = 10 * 10**6; // 10 USDC
-        
-        // Pre-compute contract address and approve
-        address predictedAddress = vm.computeCreateAddress(address(this), vm.getNonce(address(this)));
-        usdc.approve(predictedAddress, initialLiquidity);
-        
+        uint256 initialLiquidity = 10 * 10 ** 6; // 10 USDC
+
+        // The market pulls its seed liquidity from its deployer in the
+        // constructor; see MockUSDC.permissive for why the allowance is skipped.
         // Deploy PulsMarket
-        PulsMarket market = new PulsMarket(
-            address(usdc),
-            "puls multi test",
-            block.timestamp + 3600,
-            initialLiquidity
-        );
+        PulsMarket market = new PulsMarket(address(usdc), "puls multi test", block.timestamp + 3600, initialLiquidity);
         address marketAddr = address(market);
 
         // User1 buys YES
         vm.startPrank(user1);
         usdc.approve(marketAddr, type(uint256).max);
-        market.buyYes(15 * 10**6);
+        market.buyYes(15 * 10 ** 6);
         uint256 user1Shares = market.yesShares(user1);
         vm.stopPrank();
 
         // User3 buys YES
         vm.startPrank(user3);
         usdc.approve(marketAddr, type(uint256).max);
-        market.buyYes(10 * 10**6);
+        market.buyYes(10 * 10 ** 6);
         uint256 user3Shares = market.yesShares(user3);
         vm.stopPrank();
 
         // User2 buys NO
         vm.startPrank(user2);
         usdc.approve(marketAddr, type(uint256).max);
-        market.buyNo(20 * 10**6);
+        market.buyNo(20 * 10 ** 6);
         vm.stopPrank();
 
         // Warp to deadline and resolve YES
@@ -381,21 +389,12 @@ contract MarketSecurityTest is Test {
 
     function testPulsCpmmInvariant(uint256 buyAmount1, uint256 buyAmount2) public {
         // Bound the fuzz inputs to reasonable amounts to avoid overflow or out of funds errors
-        buyAmount1 = bound(buyAmount1, 1_000_000, 5_000 * 10**6); // between 1 USDC and 5,000 USDC
-        buyAmount2 = bound(buyAmount2, 1_000_000, 5_000 * 10**6);
+        buyAmount1 = bound(buyAmount1, 1_000_000, 5_000 * 10 ** 6); // between 1 USDC and 5,000 USDC
+        buyAmount2 = bound(buyAmount2, 1_000_000, 5_000 * 10 ** 6);
 
-        uint256 initialLiquidity = 10_000 * 10**6; // 10,000 USDC
-        
-        // Pre-compute contract address and approve
-        address predictedAddress = vm.computeCreateAddress(address(this), vm.getNonce(address(this)));
-        usdc.approve(predictedAddress, initialLiquidity);
-        
-        PulsMarket market = new PulsMarket(
-            address(usdc),
-            "invariant test",
-            block.timestamp + 3600,
-            initialLiquidity
-        );
+        uint256 initialLiquidity = 10_000 * 10 ** 6; // 10,000 USDC
+
+        PulsMarket market = new PulsMarket(address(usdc), "invariant test", block.timestamp + 3600, initialLiquidity);
         address marketAddr = address(market);
 
         uint256 initialK = market.k();

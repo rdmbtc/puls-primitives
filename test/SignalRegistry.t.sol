@@ -1,18 +1,18 @@
 // SPDX-License-Identifier: MIT
 pragma solidity ^0.8.24;
 
-import { Test } from "forge-std/Test.sol";
-import { SignalRegistry } from "../src/SignalRegistry.sol";
+import {Test} from "forge-std/Test.sol";
+import {SignalRegistry} from "../src/SignalRegistry.sol";
 
 contract SignalRegistryTest is Test {
     SignalRegistry registry;
 
     address creator = address(0xC0FFEE);
-    address other   = address(0xBEEF);
+    address other = address(0xBEEF);
 
     bytes32 sigId = keccak256("signal-uuid-1");
-    bytes32 hash1  = keccak256("thesis content v1");
-    uint256 price  = 1000; // 0.001 USDC (6 dec)
+    bytes32 hash1 = keccak256("thesis content v1");
+    uint256 price = 1000; // 0.001 USDC (6 dec)
 
     function setUp() public {
         registry = new SignalRegistry();

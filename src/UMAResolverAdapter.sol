@@ -45,12 +45,9 @@ interface IOptimisticOracleV2 {
         uint256 reward
     ) external returns (uint256 totalBond);
 
-    function setBond(
-        bytes32 identifier,
-        uint256 timestamp,
-        bytes memory ancillaryData,
-        uint256 bond
-    ) external returns (uint256 totalBond);
+    function setBond(bytes32 identifier, uint256 timestamp, bytes memory ancillaryData, uint256 bond)
+        external
+        returns (uint256 totalBond);
 
     function setCustomLiveness(
         bytes32 identifier,
@@ -59,27 +56,21 @@ interface IOptimisticOracleV2 {
         uint256 customLiveness
     ) external;
 
-    function settleAndGetPrice(
-        bytes32 identifier,
-        uint256 timestamp,
-        bytes memory ancillaryData
-    ) external returns (int256);
+    function settleAndGetPrice(bytes32 identifier, uint256 timestamp, bytes memory ancillaryData)
+        external
+        returns (int256);
 
     /// @dev OOV2 State enum: 0 Invalid, 1 Requested, 2 Proposed, 3 Expired,
     ///      4 Disputed, 5 Resolved, 6 Settled
-    function getState(
-        address requester,
-        bytes32 identifier,
-        uint256 timestamp,
-        bytes memory ancillaryData
-    ) external view returns (uint8);
+    function getState(address requester, bytes32 identifier, uint256 timestamp, bytes memory ancillaryData)
+        external
+        view
+        returns (uint8);
 
-    function hasPrice(
-        address requester,
-        bytes32 identifier,
-        uint256 timestamp,
-        bytes memory ancillaryData
-    ) external view returns (bool);
+    function hasPrice(address requester, bytes32 identifier, uint256 timestamp, bytes memory ancillaryData)
+        external
+        view
+        returns (bool);
 }
 
 contract UMAResolverAdapter {
@@ -95,7 +86,7 @@ contract UMAResolverAdapter {
     address public immutable bondCurrency; // USDC
     address public admin;
 
-    uint256 public bond;     // proposer bond in bondCurrency units (6 dec USDC)
+    uint256 public bond; // proposer bond in bondCurrency units (6 dec USDC)
     uint256 public liveness; // dispute window in seconds
 
     struct Resolution {
@@ -128,12 +119,7 @@ contract UMAResolverAdapter {
 
     // ── Constructor ───────────────────────────────────────────────────────────
 
-    constructor(
-        address _oracle,
-        address _bondCurrency,
-        uint256 _bond,
-        uint256 _liveness
-    ) {
+    constructor(address _oracle, address _bondCurrency, uint256 _bond, uint256 _liveness) {
         require(_oracle != address(0) && _bondCurrency != address(0), "Zero address");
         require(_liveness > 0, "Liveness required");
         oracle = IOptimisticOracleV2(_oracle);
@@ -169,7 +155,8 @@ contract UMAResolverAdapter {
 
         r.registered = true;
         r.ancillaryData = abi.encodePacked(
-            "q: title: ", question,
+            "q: title: ",
+            question,
             ", res_data: p1: 0, p2: 1, p3: 0.5. Where p1 corresponds to NO, p2 to YES, p3 to unknown/50-50"
         );
         registeredMarkets.push(market);
