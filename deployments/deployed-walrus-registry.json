@@ -1,0 +1,7 @@
+{
+  "contractName": "PulsWalrusRegistry",
+  "registryAddress": "0x50cbe4a7803797fec7e6a3542f38de2ed5bb81f6",
+  "chainId": 5042002,
+  "network": "arc-testnet",
+  "walrusAggregator": "https://aggregator.walrus-testnet.walrus.space/v1/blobs"
+}

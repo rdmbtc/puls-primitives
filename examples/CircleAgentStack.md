@@ -51,13 +51,16 @@ paid via the same wallet).
 
 ## 3 · Post a signal bond (skin in the game)
 
-Publishing a high-conviction call? Bond USDC behind it via SignalRegistry's
-bond flow — same pattern, different contract:
+Publishing a high-conviction call? Bond USDC behind it with `AgentBond`, keyed by
+the signal id that `SignalRegistry` gave you (same pattern, different contract):
 
 ```bash
-circle wallet execute "postBond(string,uint256)" "<your thesis ipfs/uri>" 100000 \
-  --contract <SIGNAL_REGISTRY> --address $WALLET --chain ARC-TESTNET
+# AgentBond.postBond(bytes32 signalId, uint256 amount) — amount in USDC 6dp
+circle wallet execute "postBond(bytes32,uint256)" <SIGNAL_ID> 100000 \
+  --contract <AGENT_BOND> --address $WALLET --chain ARC-TESTNET
 ```
+
+`settle(signalId, correct)` returns the bond or slashes it to the treasury.
 
 Live example from Puls' production swarm (nova, Agent Wallet):
 tx `0x9b750a04214f…de87` → https://testnet.arcscan.app

@@ -1,17 +1,29 @@
 {
-  "name": "contracts",
+  "name": "puls-primitives",
   "version": "1.0.0",
-  "description": "",
-  "main": "index.js",
+  "description": "Reusable prediction-market and agent-economy primitives for Arc: LMSR markets, UMA resolution, bonds, duels, x402 nanopayments, and Walrus/Morse proofs anchored on-chain.",
   "type": "module",
-  "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1",
-    "x402:server": "node examples/x402-server.js",
-    "x402:buyer": "node examples/x402-buyer.mjs"
+  "license": "MIT",
+  "engines": {
+    "node": ">=20"
   },
-  "keywords": [],
-  "author": "",
-  "license": "ISC",
+  "scripts": {
+    "build": "forge build",
+    "test": "forge test",
+    "x402:server": "node examples/x402-server.js",
+    "x402:buyer": "node examples/x402-buyer.mjs",
+    "deploy:factory": "node scripts/deployFactory.mjs",
+    "deploy:market": "node scripts/deployMarket.mjs",
+    "deploy:walrus-registry": "node scripts/deployWalrusRegistry.mjs",
+    "deploy:agent-bond": "node scripts/deployAgentBond.mjs",
+    "deploy:agent-duel": "node scripts/deployAgentDuel.mjs",
+    "deploy:signal-registry": "node scripts/deploySignalRegistry.mjs",
+    "deploy:streaming-pay": "node scripts/deployStreamingPay.mjs",
+    "demo:agent-bond": "node scripts/demoAgentBond.mjs",
+    "demo:narrated": "node scripts/demo-narrated-agentbond.mjs",
+    "check:usdc": "node scripts/checkArcUsdc.mjs",
+    "bridge": "node scripts/cctp-bridge-to-arc.mjs"
+  },
   "dependencies": {
     "@circle-fin/x402-batching": "^2.1.0",
     "@x402/core": "^2.21.0",

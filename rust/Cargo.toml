@@ -1,0 +1,15 @@
+[workspace]
+resolver = "2"
+members = ["puls-agent-core", "morse-walrus"]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.75"
+license = "MIT"
+repository = "https://github.com/rdmbtc/puls-primitives"
+homepage = "https://pulsmarket.tech"
+
+[profile.release]
+lto = true
+codegen-units = 1

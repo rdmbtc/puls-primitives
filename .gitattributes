@@ -1,0 +1,13 @@
+# Normalise line endings so a Windows checkout and a Linux CI runner produce
+# identical bytes. Shell scripts and Solidity are checked by tools that would
+# otherwise see CRLF and fail.
+* text=auto eol=lf
+
+*.png binary
+*.jpg binary
+*.gif binary
+*.ico binary
+*.woff2 binary
+
+# Git's own files
+.gitattributes text eol=lf

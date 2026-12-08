@@ -1,0 +1,42 @@
+[package]
+name = "morse-walrus"
+description = "Verifiable off-chain content for Arc: write proof payloads to Walrus through the Morse CMS CLI, hash them with SHA-256, and anchor the digest on-chain."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+homepage.workspace = true
+readme = "README.md"
+keywords = ["walrus", "morse", "sui", "arc", "provenance"]
+categories = ["cryptography", "web-programming"]
+
+[dependencies]
+async-trait = "0.1"
+hex = "0.4"
+regex = "1"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+sha2 = "0.10"
+thiserror = "2"
+tokio = { version = "1", features = ["fs", "process", "rt", "sync", "time", "macros"] }
+tracing = "0.1"
+uuid = { version = "1", features = ["v4"] }
+
+# Optional: read proof blobs back from a Walrus aggregator and re-hash them.
+http_reqwest = { package = "reqwest", version = "0.12", default-features = false, features = ["rustls-tls"], optional = true }
+
+# Optional: anchor the SHA-256 digest on Arc through `PulsWalrusRegistry.sol`.
+alloy = { version = "1.0", features = ["full"], optional = true }
+
+[features]
+default = ["walrus-read"]
+# `walrus-read` pulls in reqwest so `WalrusClient` can download a blob and
+# recompute its digest. Disable it for a pure write-side build.
+walrus-read = ["dep:http_reqwest"]
+# `arc` pulls in alloy so `ArcRegistryAnchor` can call `anchorProof` on
+# `PulsWalrusRegistry.sol`. Leave it off if you anchor with your own client.
+arc = ["dep:alloy"]
+
+[dev-dependencies]
+tokio = { version = "1", features = ["full"] }

@@ -1,4 +1,26 @@
+# Dependencies
 node_modules/
+
+# Foundry build artefacts
 out/
 cache/
+broadcast/
+
+# Rust
+target/
+
+# Environment — never commit real values
 .env
+.env.*
+!.env.example
+
+# Secrets and local scratch
+*.pem
+*.key
+*.p12
+.DS_Store
+Thumbs.db
+
+# Editor
+.vscode/
+.idea/

@@ -1,0 +1,17 @@
+[package]
+name = "puls-agent-core"
+description = "Agent-economy math for Puls on Arc: Kelly sizing, payment splits, stream decisions, x402 bazaar routing, ERC-8004 reputation, chat helpers."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+homepage.workspace = true
+readme = "README.md"
+keywords = ["arc", "agents", "prediction-market", "usdc", "x402"]
+categories = ["finance"]
+
+[dependencies]
+regex = "1"
+serde = "1"
+serde_json = { version = "1", features = ["preserve_order", "float_roundtrip", "unbounded_depth"] }
